@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tortoise Config Codex</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="sigil" id="sigil"></div>
+      <div>
+        <h1>Tortoise Config Codex</h1>
+        <div class="tagline">Server tomes of the realm</div>
+      </div>
+    </div>
+    <nav class="filetabs" id="filetabs"></nav>
+    <div class="searchbox">
+      <span id="searchIcon"></span>
+      <input id="search" type="search" placeholder="Search all settings…  ( / )" autocomplete="off" spellcheck="false">
+    </div>
+  </header>
+  <div class="body">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="content" id="content"></main>
+  </div>
+  <div class="savebar" id="savebar">
+    <div class="savebar-inner">
+      <div class="savebar-text" id="savebarText"></div>
+      <button class="btn btn-ghost" id="discardAll">Discard all</button>
+      <button class="btn btn-gold" id="reviewBtn">Review &amp; Save <kbd>Ctrl+S</kbd></button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal frame">
+      <div class="modal-head"><h2 id="modalTitle"></h2><button class="iconbtn" id="modalClose" title="Close (Esc)"></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+</div>
+<script src="/icons.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

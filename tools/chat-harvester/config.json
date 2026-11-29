@@ -1,0 +1,99 @@
+{
+  "output": "~/tortoise-wow/server/modules/mod-azeroth-voices/data/chat_culture/harvested.json",
+  "state": "~/tortoise-wow/tools/chat-harvester/state.json",
+  "llm": {
+    "url": "http://172.29.144.1:11434/v1/chat/completions",
+    "model": "gemma4:12b",
+    "temperature": 0.8,
+    "max_tokens": 3000,
+    "timeout_seconds": 300,
+    "extra_body": {
+      "reasoning_effort": "none"
+    }
+  },
+  "discourse": [
+    {
+      "name": "wow-forever-us",
+      "base": "https://us.forums.blizzard.com/en/wow",
+      "category": "c/wow-forever/346",
+      "period": "weekly",
+      "topics": 25
+    },
+    {
+      "name": "wow-forever-eu",
+      "base": "https://eu.forums.blizzard.com/en/wow",
+      "category": "c/wow-forever/359",
+      "period": "weekly",
+      "topics": 15
+    }
+  ],
+  "reddit": [
+    {
+      "subreddit": "wowforever",
+      "posts": 15,
+      "min_comments": 5,
+      "min_comment_score": 3
+    },
+    {
+      "subreddit": "classicwow",
+      "posts": 15,
+      "min_comments": 10,
+      "min_comment_score": 5
+    },
+    {
+      "subreddit": "wowservers",
+      "posts": 8,
+      "min_comments": 5,
+      "min_comment_score": 2
+    }
+  ],
+  "firecrawl": {
+    "api_key_env": "FIRECRAWL_API_KEY",
+    "limit": 5,
+    "tbs": "qdr:w",
+    "max_chars_per_page": 4000,
+    "queries": [
+      "classic wow funny world chat",
+      "wow forever funny",
+      "vanilla wow private server drama"
+    ]
+  },
+  "min_post_likes": 15,
+  "max_post_chars": 220,
+  "max_posts": 200,
+  "batch_chars": 6000,
+  "max_batches": 8,
+  "max_age_days": 56,
+  "max_style_lines": 300,
+  "max_topics": 80,
+  "max_inspirations": 40,
+  "request_delay_seconds": 0.5,
+  "blocklist_patterns": [
+    "n[i1!]gg",
+    "f[a@]gg?[o0]t",
+    "\\bf[a@]g\\b",
+    "retard",
+    "tr[a@]nn(y|ie)",
+    "\\bk[i1]ke\\b",
+    "\\bsp[i1]c\\b",
+    "\\bch[i1]nk\\b",
+    "\\bwetback",
+    "\\bgook\\b",
+    "\\bdyke\\b",
+    "ziqo",
+    "sodapopp",
+    "asmongold",
+    "aggrend",
+    "\\bholly\\b",
+    "\\biqo\\b",
+    "soda ?pop",
+    "\\bsoda\\b",
+    "black lizard",
+    "shut ?down",
+    "lawsuit",
+    "rip turtle",
+    "turtle (is|was) dead",
+    "tortoise",
+    "nostalrius"
+  ]
+}

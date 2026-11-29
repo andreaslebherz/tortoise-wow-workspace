@@ -1,0 +1,255 @@
+"""
+@brief Hand-written labels and short descriptions for the most-tweaked keys ("Essentials").
+
+Each entry: label, desc, and optional type / options / unit to override what is guessed from the file.
+"""
+
+YES_FREE_NO = [["yes", "Train all, pay gold"], ["free", "Train all, no cost"], ["no", "Only list spells"]]
+
+
+def _pb(d):
+    """
+    @brief Prefix playerbot short keys with 'AiPlayerbot.'.
+    """
+    return {"AiPlayerbot." + k: v for k, v in d.items()}
+
+
+def _av(d):
+    """
+    @brief Prefix voices short keys with 'AzerothVoices.' unless already fully qualified.
+    """
+    return {(k if k.startswith("AiPlayerbot.") else "AzerothVoices." + k): v for k, v in d.items()}
+
+
+PLAYERBOTS = _pb({
+    # Population
+    "Enabled": {"label": "Playerbots module", "desc": "Master switch. 0 keeps the module loaded but inert: no pool bots, no bot AI."},
+    "RandomBotAutologin": {"label": "Random bot pool", "desc": "Log in the random bot pool. 0 leaves only bots you add yourself with .bot add."},
+    "RandomBotLoginAtStartup": {"label": "Log in bots at startup", "desc": "Bring the pool online right when the server starts instead of trickling in."},
+    "MinRandomBots": {"label": "Min online bots", "desc": "Lower bound of random bots kept online. 500 suits an average PC; raise together with Max on stronger machines.", "unit": "bots"},
+    "MaxRandomBots": {"label": "Max online bots", "desc": "Upper bound of random bots kept online. The biggest single lever on CPU load.", "unit": "bots"},
+    "RandomBotMaxLevel": {"label": "Max bot level", "desc": "Highest level a random bot can reach.", "unit": "level"},
+    "RandomBotAutoCreate": {"label": "Auto-create bot characters", "desc": "Create pool accounts and characters automatically when the pool is too small."},
+    "RandomBotPoolReset": {"label": "Pool reset at startup", "desc": "Deletes and regenerates pool characters at next startup (guild-claimed and friend-listed bots kept). Leave 'off' unless you want a fresh pool."},
+    "PinnedBots": {"label": "Pinned bots", "desc": "Comma-separated bot names that stay online when possible and are exempt from timed logout.", "type": "list"},
+    "RandomBotLoginWithPlayer": {"label": "Log in bots with player", "desc": "Only bring bots online while a real player is logged in."},
+    "RandomBotTimedLogout": {"label": "Rotate bots out", "desc": "Log bots out after their in-world time (MaxRandomBotInWorldTime) so others get a turn."},
+    "MaxRandomBotInWorldTime": {"label": "Bot session length", "desc": "Seconds a random bot stays online before rotating out (21600 = 6 h).", "unit": "s"},
+    "RandomBotsMaxLoginsPerInterval": {"label": "Logins per interval", "desc": "How many bots may log in per update interval. Lower = gentler startup, slower fill.", "unit": "bots"},
+    "RandomBotStartLevelMin": {"label": "New bot start level (min)", "desc": "Fresh pool bots start at a random level in Min..Max on first login. 1/1 = start at level 1.", "unit": "level"},
+    "RandomBotStartLevelMax": {"label": "New bot start level (max)", "desc": "Upper end of the random starting level for fresh pool bots.", "unit": "level"},
+    "XPRate": {"label": "Bot XP multiplier", "desc": "Extra XP multiplier for bots, applied on top of the server XP rate.", "unit": "x"},
+    "SyncAltLevelToMaster": {"label": "Alts follow your level", "desc": "Your bot alts level up one level at a time until they match your level."},
+    "AltBots": {"label": "Alts play on their own", "desc": "An alt you kick from your party keeps questing and grinding like a pool bot (gear/gold protected)."},
+    "ClassRace.UseFixedClassRaceCounts": {"label": "Fixed class/race counts", "desc": "Treat the Class & Race Mix values as exact bot counts instead of relative weights."},
+    # Ladder
+    "LevelLadder": {"label": "Level ladder", "desc": "Pick bots to log in by level band so every level range has company, instead of round-robin."},
+    "LevelLadderMaxLevelShare": {"label": "Level 60 share", "desc": "Percent of the online target reserved for level 60 bots (hard cap).", "unit": "%"},
+    "LevelLadderBandSize": {"label": "Ladder band size", "desc": "Width of each level band of the ladder (5 = 1-5, 6-10, ...).", "unit": "levels"},
+    "RandomBotLineage": {"label": "Lineages (bots roll alts)", "desc": "When low-level bands run thin, level 60 pool bots create a fresh level 1 alt of a new class."},
+    "LineagePerHour": {"label": "Alts rolled per hour", "desc": "Max new lineage alts created per hour.", "unit": "/h"},
+    "LineagePoolCeiling": {"label": "Lineage pool ceiling", "desc": "Stop rolling alts once the pool holds this many times the online bot count.", "unit": "x"},
+    # World
+    "EnableRandomTeleports": {"label": "Scatter bots on login", "desc": "Send logging-in bots to a level-appropriate overworld spot instead of where they logged out."},
+    "RandomBotFactionRatio": {"label": "Alliance share", "desc": "Percent of new random bots that are Alliance; the rest are Horde. 50 = even.", "unit": "%"},
+    "RandomBotStartZoneWeights": {"label": "Start zone weights", "desc": "Weights for new bots' starting zone, e.g. Durotar=100,Elwynn=50. Empty = even spread.", "type": "list"},
+    "RandomBotEvenStartZones": {"label": "Even start zones", "desc": "Spread new bots across all six racial starting zones instead of piling into a few."},
+    "RandomBotNameStyleWeights": {"label": "Name style mix", "desc": "Percent of race-flavoured, compound and fun names for new bots (e.g. 55,20,25).", "type": "list"},
+    "AvoidHostileTowns": {"label": "Avoid hostile towns", "desc": "Masterless bots skip travel/grind targets guarded by hostile town guards."},
+    "LeaveOutgrownZones": {"label": "Leave outgrown zones", "desc": "Bots that outlevel their zone by 5+ travel on to a level-fitting area."},
+    "RepopAtGraveyard": {"label": "Repop at graveyard", "desc": "Stuck/dying masterless bots return at the nearest graveyard instead of their starting area."},
+    "BotInstantFlight": {"label": "Instant flights (test)", "desc": "Bots arrive at once when taking a flight path. Testing shortcut; players still fly."},
+    # Camping
+    "CampEnabled": {"label": "Bots set up camps", "desc": "Autonomous bots pitch a tent and campfire at hand-picked camp spots."},
+    "CampChancePct": {"label": "Camp chance (day)", "desc": "Chance per pass by day that a bot camps at a free camp spot.", "unit": "%"},
+    "CampNightChancePct": {"label": "Camp chance (night)", "desc": "Chance per pass at night (21:00-06:00 game time).", "unit": "%"},
+    # Economy
+    "TurtleMountAtLevel": {"label": "Turtle mount level", "desc": "Level at which pool bots get the Swift Riding Turtle. 0 disables.", "unit": "level"},
+    "LevelUpMounts": {"label": "Level-up mounts", "desc": "Pool bots learn a mount when dinging 40 (normal) and 60 (epic)."},
+    "PoolMoneyTopUp": {"label": "Level-up gold top-up", "desc": "Top up a pool bot's gold to its next trainer bill on level-up (max 1g per level)."},
+    "BotLootRateUncommon": {"label": "Bot green drop boost", "desc": "Multiplier for green item drops for masterless pool bots only.", "unit": "x"},
+    "BotLootRateRare": {"label": "Bot blue drop boost", "desc": "Multiplier for blue item drops for masterless pool bots only.", "unit": "x"},
+    # Gear
+    "RandomGearMaxLevel": {"label": "Max random gear ilvl", "desc": "Highest item level used for random bot gear (T1 66, T2 76, AQ 88, Naxx 100).", "unit": "ilvl"},
+    "RandomGearUpgradeEnabled": {"label": "Starter gear seed", "desc": "Give fresh pool bots a one-time level-fitting gear set on first login."},
+    "RandomGearSeedEpicChance": {"label": "Seed epic chance", "desc": "Per-slot chance (0-1) that seeded gear rolls a world-drop epic.", "unit": "0-1"},
+    "RandomGearMaxDiff": {"label": "Gear level spread", "desc": "Max gap between bot level and item required level when gearing (9 = lvl 60 uses lvl 51+ items).", "unit": "levels"},
+    "AutoEquipUpgradeLoot": {"label": "Equip loot upgrades", "desc": "Bots equip upgrades they loot or get from quests."},
+    "AutoPickTalents": {"label": "Auto talents", "desc": "full = pick spec by probability; semi = only if one spec clearly matches; no = never.",
+                        "type": "enum", "options": [["full", "full"], ["semi", "semi"], ["no", "no"]]},
+    "AutoTrainSpells": {"label": "Auto train spells", "desc": "What bots do at a class trainer.", "type": "enum", "options": YES_FREE_NO},
+    "AutoLearnTrainerSpells": {"label": "Learn spells on level-up", "desc": "Bots learn trainable spells automatically when they level."},
+    "ProfessionsGrowWithLevel": {"label": "Professions grow with level", "desc": "Pool bots get profession skill of level x 5 plus every trainer recipe. Off = real skill-ups only."},
+    "GearProgressionSystem.Enable": {"label": "Gear progression system", "desc": "Upgrade group bots' gear to match your progression tier (see Gear Progression table)."},
+    # Hire
+    "HireEnabled": {"label": "Hire companions", "desc": "Allow hiring bots via .bot hire and the <Mercenary Hire> inn recruiters."},
+    "HireMaxBotsPerPlayer": {"label": "Max hires per player", "desc": "How many companions a player may hire (up to 39 for a full raid).", "unit": "bots"},
+    "HireBaseCostCopper": {"label": "Hire base cost", "desc": "Base party-hire fee in copper at level 60 (15000 = 1g 50s); scales with level.", "unit": "copper"},
+    "HireAnywhere": {"label": "Hire anywhere", "desc": "Allow .bot hire everywhere, not only at a recruiter. Same fee."},
+    "HireLoot": {"label": "Hires loot", "desc": "Hired companions loot corpses and roll on group loot. 0 = they pass on everything."},
+    "HireMaxLevelAboveHirer": {"label": "Hire above your level", "desc": "How many levels above you a hire may be (0 = no higher than you).", "unit": "levels"},
+    "HireGearTiersEnabled": {"label": "Hire gear tiers", "desc": "Level 60 hires can wear static BiS sets (tiers unlocked by recruiter quests)."},
+    "OwnedBotAutogearEnabled": {"label": "Autogear owned bots", "desc": "Quality-of-life autogear for your owned/hired bots (pool bots untouched)."},
+    "OwnedBotSummonWhenGroup": {"label": "Summon bot on invite", "desc": "Summon an owned bot to you when it accepts your group invite."},
+    "WorldBuffsEnabled": {"label": "Buyable world buffs", "desc": "Capital recruiters sell world buffs to level 60 players after unlock quests."},
+    # Social
+    "RandomBotLftEnabled": {"label": "Fill LFG queue with bots", "desc": "Bots join the dungeon finder queue to fill groups a real player is waiting for."},
+    "BotLfgGroups": {"label": "Bot LFG groups", "desc": "Bots form dungeon groups with one open role and advertise in LookingForGroup for you to join."},
+    "BotLfgMaxGroups": {"label": "Max bot LFG groups", "desc": "Most bot LFG groups waiting at once (0-20).", "unit": "groups"},
+    "BotLfgChat": {"label": "Bot LFG chat posts", "desc": "Waiting bot groups post in LookingForGroup. Whisper the leader 'inv' to join."},
+    "RandomBotInvitePlayer": {"label": "Bots invite you", "desc": "Random bots invite real players to groups/raids/guilds. Can get spammy."},
+    "RandomBotGroupNearby": {"label": "Bots group with bots", "desc": "Bots invite nearby bots to groups. Off by default: bot-only groups stall the pool."},
+    "RandomBotGuildNearby": {"label": "Bots recruit to guilds", "desc": "Bots invite nearby bots into their guilds."},
+    "RandomBotFormGuild": {"label": "Bots found guilds", "desc": "Eligible bots buy a charter, gather signatures and found new guilds."},
+    "GuildMaxBotLimit": {"label": "Guild size limit", "desc": "Bots leave a guild with more members than this.", "unit": "members"},
+    "EnableGreet": {"label": "Greet players", "desc": "Bots wave/greet real players passing by (once per encounter)."},
+    "RandomBotGreet": {"label": "Pool bots greet too", "desc": "Masterless pool bots also greet. With hundreds of bots this means many waves."},
+    "BotAcceptDuelMinimumLevel": {"label": "Duel min level", "desc": "Minimum level at which bots accept duels.", "unit": "level"},
+    "AutoDoQuests": {"label": "Bots do quests", "desc": "Random bots pick up and complete quests on their own."},
+    "SyncQuestWithPlayer": {"label": "Sync quests with you", "desc": "Group bots complete a quest the moment you hand it in, and skip quest-item looting."},
+    # Activity
+    "DisableActivityPriorities": {"label": "Always fully active AI", "desc": "1 = every bot thinks at full rate. 0 = bots far from players are throttled (botActiveAlone). 0 saves a lot of CPU."},
+    "botActiveAlone": {"label": "Active share of lone bots", "desc": "Percent of bots far from any player kept fully active when priorities apply.", "unit": "%"},
+    "ForceActiveWhenNearPlayer": {"label": "Wake bots near you", "desc": "Bots near a real player always become fully active."},
+    # AH
+    "AhMarketEnabled": {"label": "Bots use the AH", "desc": "Online bots post real items from their bags on the auction house."},
+    "AhMarketBuyer": {"label": "Bots buy from AH", "desc": "Bots at an auctioneer bid on or buy auctions with their own gold."},
+    "AhSellBlacklist": {"label": "Never-post items", "desc": "Item ids bots never put on the auction house.", "type": "list"},
+    # PvP
+    "RandomBotBgEnabled": {"label": "Bots join battlegrounds", "desc": "Bots queue to fill both sides of a battleground a real player is waiting for."},
+    "RandomBotBgAutonomous": {"label": "Bot-only WSG", "desc": "Seed bot-only Warsong Gulch matches when no player queues."},
+    "RandomBotForcePvp": {"label": "Bots flag PvP", "desc": "A share of pool bots turn on /pvp at login so they can be attacked anywhere."},
+    "RandomBotForcePvpPercent": {"label": "PvP-flagged share", "desc": "Percent of pool bots that flag PvP.", "unit": "%"},
+    "WorldPvpSeek": {"label": "World PvP hunting", "desc": "Free pool bots seek open-world fights. Unflagged players are never attacked.",
+                     "type": "enum", "options": [["0", "Off"], ["1", "Real players only"], ["2", "Players and enemy bots"]]},
+    "WorldPvpSeekBotPercent": {"label": "PvP hunter share", "desc": "Percent of flagged pool bots that actively hunt.", "unit": "%"},
+    "PvpProhibitedZoneIds": {"label": "No-PvP zones", "desc": "Zone ids where bots never engage in PvP.", "type": "list"},
+    # Dungeons
+    "DungeonRunMaxMinutes": {"label": "Dungeon run time limit", "desc": "Minutes from .bot run start until the run ends. 0 = no limit.", "unit": "min", "type": "number"},
+    "DungeonRunPlayerLed": {"label": "Player-led runs", "desc": "Allow .bot run start ... player: you lead, the bots pull, mark, CC and rest around you."},
+    "DungeonRunLootFfa": {"label": "Run leader may loot FFA", "desc": "Briefly switch to free-for-all so the carrier can loot items another member owns."},
+    "DungeonRunGiveItems": {"label": "Hand out dungeon keys", "desc": "Bot-only runs: give needed keys/items to every bot at start and take them back after."},
+    "DungeonRunAutoCc": {"label": "Automatic crowd control", "desc": "Run leader marks CC targets from the raid's actual classes, not only the plan."},
+    "DungeonRunNearWipeStop": {"label": "Near-wipe pause", "desc": "Pause the run after this many wipe events in the window. 0 = off.", "unit": "wipes"},
+    # Combat
+    "UsePotionChance": {"label": "Potion use chance", "desc": "Chance (0-1) that bots drink potions when they need them.", "unit": "0-1"},
+    "FleeingEnabled": {"label": "Bots can flee", "desc": "Bots run from fights they are losing."},
+    "AnnounceSunderStacks": {"label": "Announce 5 Sunders", "desc": "A warrior bot says '5 Sunders on X' in group chat (only with a real player present)."},
+    # Strategies
+    "RandomBotCombatStrategies": {"label": "Pool bot combat strategies", "desc": "Strategy changes for random bots in combat, e.g. +dps assist,-threat.", "type": "list"},
+    "RandomBotNonCombatStrategies": {"label": "Pool bot idle strategies", "desc": "Out-of-combat strategy changes for random bots (+grind, +loot, +wander, +rpg craft ...).", "type": "list"},
+    "BotCheats": {"label": "Cheats for your bots", "desc": "Global cheats for alt bots: taxi, item, gold, health, mana, power, cooldown, repair, movespeed, attackspeed, breath, quest.", "type": "list"},
+    "RndBotCheats": {"label": "Cheats for random bots", "desc": "Same cheat codes, applied to all random pool bots.", "type": "list"},
+    # Movement
+    "DefaultFormation": {"label": "Default formation", "desc": "Formation bots take when following (chaos, near, arrow, circle, line, shield, queue).",
+                         "type": "enum", "options": [[v, v] for v in ("chaos", "near", "arrow", "circle", "line", "shield", "queue")]},
+    "FollowDistance": {"label": "Follow distance", "desc": "Yards a following bot keeps behind its master.", "unit": "yd"},
+    "JumpNoCombatChance": {"label": "Idle jump chance", "desc": "Chance (0-1) a bot gets the random-jump flair strategy out of combat.", "unit": "0-1"},
+    "JumpMeleeInCombatChance": {"label": "Combat jump chance", "desc": "Chance (0-1) a melee bot jumps around in combat.", "unit": "0-1"},
+    # Timing
+    "PoolTickBudgetUs": {"label": "Pool AI time budget", "desc": "Microseconds per world tick for random pool AI. Lower = less lag, slower-reacting bots.", "unit": "µs"},
+    "PoolNearPlayerYd": {"label": "Prioritise bots near you", "desc": "Bots within this many yards of a player think first when the budget is tight. 0 = off.", "unit": "yd"},
+    "RandomBotUpdateInterval": {"label": "Pool update interval", "desc": "Milliseconds between random-bot manager passes (logins, rotation).", "unit": "ms"},
+    # Logs
+    "Observability": {"label": "Dashboard telemetry", "desc": "Send telemetry to the observability dashboard over UDP."},
+    "ObservabilityAutoStart": {"label": "Auto-start dashboard", "desc": "Launch the dashboard binary with mangosd (needs Observability = 1)."},
+    "CombatMonitor": {"label": "Combat monitor", "desc": "Per-fight damage/heal/death numbers of bound groups on the dashboard."},
+    "AllowedLogFiles": {"label": "Bot CSV logs", "desc": "Bot log files to write (bot_events.csv, deaths.csv, ...). Empty = none.", "type": "list"},
+    "LogRetentionDays": {"label": "Log retention", "desc": "Days of packed bot logs to keep. 0 = keep forever.", "unit": "days"},
+    "UpdateCheck": {"label": "Update check", "desc": "Look up the newest TortoiseBots release on GitHub once at startup."},
+})
+
+WORLD = {
+    "Rate.XP.Kill": {"label": "XP from kills", "desc": "Multiplier for experience from killing creatures.", "unit": "x"},
+    "Rate.XP.Quest": {"label": "XP from quests", "desc": "Multiplier for quest experience.", "unit": "x"},
+    "Rate.XP.Explore": {"label": "XP from exploring", "desc": "Multiplier for exploration experience.", "unit": "x"},
+    "Rate.Rest.InGame": {"label": "Rested XP (online)", "desc": "Rested XP gain while logged in and resting.", "unit": "x"},
+    "Rate.Rest.Offline.InTavernOrCity": {"label": "Rested XP (inn/city)", "desc": "Rested XP gain while logged out in an inn or city.", "unit": "x"},
+    "Rate.Rest.Offline.InWilderness": {"label": "Rested XP (wilderness)", "desc": "Rested XP gain while logged out outside towns.", "unit": "x"},
+    "Rate.Drop.Item.Poor": {"label": "Grey drops", "desc": "Drop rate multiplier for poor (grey) items.", "unit": "x"},
+    "Rate.Drop.Item.Normal": {"label": "White drops", "desc": "Drop rate multiplier for common (white) items.", "unit": "x"},
+    "Rate.Drop.Item.Uncommon": {"label": "Green drops", "desc": "Drop rate multiplier for uncommon (green) items.", "unit": "x"},
+    "Rate.Drop.Item.Rare": {"label": "Blue drops", "desc": "Drop rate multiplier for rare (blue) items.", "unit": "x"},
+    "Rate.Drop.Item.Epic": {"label": "Epic drops", "desc": "Drop rate multiplier for epic (purple) items.", "unit": "x"},
+    "Rate.Drop.Item.Legendary": {"label": "Legendary drops", "desc": "Drop rate multiplier for legendary (orange) items.", "unit": "x"},
+    "Rate.Drop.Money": {"label": "Gold drops", "desc": "Multiplier for money looted from creatures.", "unit": "x"},
+    "Rate.Reputation.Gain": {"label": "Reputation gain", "desc": "Multiplier for all reputation gains.", "unit": "x"},
+    "Rate.Honor": {"label": "Honor gain", "desc": "Multiplier for honor points.", "unit": "x"},
+    "Rate.Talent": {"label": "Talent points", "desc": "Talent points gained per level-up multiplier.", "unit": "x"},
+    "Rate.Health": {"label": "Health regen", "desc": "Player health regeneration multiplier.", "unit": "x"},
+    "Rate.Mana": {"label": "Mana regen", "desc": "Player mana regeneration multiplier.", "unit": "x"},
+    "Rate.Damage.Fall": {"label": "Fall damage", "desc": "Fall damage multiplier.", "unit": "x"},
+    "Rate.Skill.Discovery": {"label": "Recipe discovery", "desc": "Chance multiplier to discover new recipes while crafting.", "unit": "x"},
+    "SkillGain.Crafting": {"label": "Crafting skill-ups", "desc": "Skill points gained per crafting skill-up.", "unit": "pts"},
+    "SkillGain.Gathering": {"label": "Gathering skill-ups", "desc": "Skill points gained per gathering skill-up.", "unit": "pts"},
+    "SkillGain.Weapon": {"label": "Weapon skill-ups", "desc": "Skill points gained per weapon skill-up.", "unit": "pts"},
+    "SkillGain.Defense": {"label": "Defense skill-ups", "desc": "Skill points gained per defense skill-up.", "unit": "pts"},
+    "Rate.Creature.Normal.Damage": {"label": "Normal mob damage", "desc": "Damage multiplier for normal creatures.", "unit": "x"},
+    "Rate.Creature.Elite.Elite.Damage": {"label": "Elite mob damage", "desc": "Damage multiplier for elite creatures.", "unit": "x"},
+    "Rate.Creature.Normal.HP": {"label": "Normal mob health", "desc": "Health multiplier for normal creatures.", "unit": "x"},
+    "Rate.Creature.Elite.Elite.HP": {"label": "Elite mob health", "desc": "Health multiplier for elite creatures.", "unit": "x"},
+    "MaxPlayerLevel": {"label": "Level cap", "desc": "Highest level players can reach through experience.", "unit": "level"},
+    "StartPlayerLevel": {"label": "Starting level", "desc": "Level of newly created characters.", "unit": "level"},
+    "StartPlayerMoney": {"label": "Starting money", "desc": "Copper new characters start with.", "unit": "copper"},
+    "InstantLogout": {"label": "Instant logout", "desc": "Accounts at this security level and higher log out instantly (0 = everyone, 1 = moderators and up).", "unit": "sec lvl"},
+    "AllFlightPaths": {"label": "All flight paths known", "desc": "New characters know every flight path."},
+    "AlwaysMaxSkillForLevel": {"label": "Max weapon skill", "desc": "Weapon/defense skills are always at max for your level."},
+    "SkipCinematics": {"label": "Intro cinematic", "desc": "When the race intro movie plays on first login.",
+                       "type": "enum", "options": [["0", "Every new character"], ["1", "First character of each race"], ["2", "Never"]]},
+    "MaxPrimaryTradeSkill": {"label": "Professions per character", "desc": "Number of primary professions a character can learn.", "unit": "profs"},
+    "MaxGroupXPDistance": {"label": "Group XP range", "desc": "Max distance to the kill at which group members share XP.", "unit": "yd"},
+    "Death.SicknessLevel": {"label": "Rez sickness from level", "desc": "Spirit healer resurrection sickness applies at this level and above.", "unit": "level"},
+    "Death.Ghost.RunSpeed.World": {"label": "Ghost run speed", "desc": "Ghost speed multiplier outside battlegrounds.", "unit": "x"},
+    "Visibility.Distance.Continents": {"label": "View distance (world)", "desc": "How far creatures/players are visible on continents. Higher = more CPU with many bots.", "unit": "yd"},
+    "Visibility.Distance.Instances": {"label": "View distance (instances)", "desc": "Visibility range inside dungeons and raids.", "unit": "yd"},
+    "Quests.LowLevelHideDiff": {"label": "Hide low quests", "desc": "Hide quest marks this many levels below you. -1 = never hide.", "unit": "levels"},
+    "Quests.HighLevelHideDiff": {"label": "Hide high quests", "desc": "Hide quest marks this many levels above you. -1 = never hide.", "unit": "levels"},
+    "Rate.InstanceResetTime": {"label": "Raid lockout length", "desc": "Multiplier for instance reset periods.", "unit": "x"},
+    "WeeklyHonorCap": {"label": "Weekly honor cap", "desc": "Max honor per week.", "unit": "honor"},
+    "Progression.ContentPhase": {"label": "Content phase", "desc": "Which content patch phase is active (gates raids, items and events)."},
+    "Motd": {"label": "Message of the day", "desc": "Shown to players at login. '@' starts a new line."},
+}
+
+VOICES = _av({
+    "Enable": {"label": "Azeroth Voices", "desc": "Master switch for all LLM chat features and HTTP requests."},
+    "Debug": {"label": "Debug messages", "desc": "Show lightweight activity messages to admins."},
+    "ProviderMode": {"label": "API style", "desc": "ChatCompletions for OpenAI-compatible endpoints (Ollama, OpenRouter, Gemini); Responses for OpenAI /v1/responses.",
+                     "type": "enum", "options": [["ChatCompletions", "ChatCompletions"], ["Responses", "Responses"]]},
+    "AiPlayerbot.LLMApiEndpoint": {"label": "LLM endpoint URL", "desc": "Full chat completions URL. Plain HTTP to a non-local host also needs AllowedHttpHosts."},
+    "AiPlayerbot.LLMApiKey": {"label": "API key", "desc": "Bearer token, or env:VARIABLE to read it from the environment. Ollama ignores it."},
+    "Model": {"label": "Model", "desc": "Exact model id the endpoint accepts (e.g. gemma4:e4b)."},
+    "AiPlayerbot.LLMApiJson": {"label": "Request JSON template", "desc": "Full request body template. Empty = module builds it. If set, it must be a complete body: a bare {\"reasoning_effort\":\"none\"} breaks every request."},
+    "AllowLocalHttp": {"label": "Allow local HTTP", "desc": "Permit plain HTTP to loopback/local providers."},
+    "AllowedHttpHosts": {"label": "Allowed HTTP hosts", "desc": "Hosts allowed over plain HTTP outside loopback (host only, no scheme/port).", "type": "list"},
+    "WorkerThreads": {"label": "HTTP workers", "desc": "Parallel requests to the LLM. Match what your GPU can serve at once.", "unit": "threads"},
+    "AiPlayerbot.LLMGenerationTimeout": {"label": "Generation timeout", "desc": "Seconds to wait for one LLM reply.", "unit": "s"},
+    "MinTokens": {"label": "Min reply tokens", "desc": "Lower bound of the rolled token budget per reply.", "unit": "tokens"},
+    "MaxTokens": {"label": "Max reply tokens", "desc": "Upper bound of the token budget per reply.", "unit": "tokens"},
+    "GlobalMode": {"label": "Conversation style", "desc": "Roleplay keeps bots in-world; Normal makes them talk like real WoW players.",
+                   "type": "enum", "options": [["Roleplay", "Roleplay"], ["Normal", "Normal"]]},
+    "PublicChannelMode": {"label": "World/General chat style", "desc": "Normal = bots in World and General talk like real players (real life, banter); party, guild and say keep the conversation style above. NPCs always roleplay.",
+                          "type": "enum", "options": [["Inherit", "Same as conversation style"], ["Normal", "Real players"], ["Roleplay", "In-world"]]},
+    "General.TriggerChance": {"label": "General chat frequency", "desc": "Chance per minute and populated zone that bots start talking in General (doubled in cities).", "unit": "%"},
+    "General.ConversationChance": {"label": "General multi-bot threads", "desc": "Chance a General line turns into a short back-and-forth between bots.", "unit": "%"},
+    "BotSpeakerCooldownSeconds": {"label": "General chat cooldown per bot", "desc": "Seconds before the same bot may speak again in General.", "unit": "s"},
+    "Personality.Enable": {"label": "Bot personalities", "desc": "Persistent per-bot personalities and backstories."},
+    "Sentiment.Enable": {"label": "Sentiment tracking", "desc": "Bots remember how they feel about each player."},
+    "NPC.Enable": {"label": "NPC reactions", "desc": "Static NPCs react to nearby /say, events and fresh combat."},
+    "Proximity.Enable": {"label": "Ambient NPC chatter", "desc": "NPCs near you chat among themselves."},
+    "Proximity.OutdoorChance": {"label": "Outdoor chatter chance", "desc": "Chance per outdoor scan that nearby NPCs start talking.", "unit": "%"},
+    "Proximity.ConversationChance": {"label": "Multi-line scenes", "desc": "Chance an ambient scene becomes a conversation instead of one line.", "unit": "%"},
+    "BossDialogue.Enable": {"label": "Boss pre-pull lines", "desc": "Bosses speak before you engage them."},
+    "GroupChatter.Enable": {"label": "Party chatter", "desc": "Group bots comment on kills, bosses, wipes, loot, quests and more."},
+    "RaidChatter.Enable": {"label": "Raid chatter", "desc": "Raid-only extras: battle cries and morale lines."},
+    "GuildChatter.Enable": {"label": "Guild chatter", "desc": "Guild conversations, login greetings and guild replies."},
+    "Memory.Enable": {"label": "Bot memories", "desc": "Bots remember shared moments (boss kills, wipes, level-ups) with you."},
+    "Random.Enable": {"label": "Ambient bot chatter", "desc": "Scheduled ambient chatter around online players."},
+    "General.Enable": {"label": "World/General chatter", "desc": "Bots talk in General/World channels."},
+    "WorldChat.Barrens.Enable": {"label": "Barrens chat", "desc": "The infamous Barrens-chat conversations in World."},
+    "Events.Enable": {"label": "Event reactions", "desc": "Bots react to game events (level-ups, deaths, loot ...)."},
+    "Typing.Enable": {"label": "Typing delay", "desc": "Delay replies so they look naturally typed."},
+    "RAG.Enable": {"label": "Local lore (RAG)", "desc": "Look up local JSON lore by keyword and add it to prompts."},
+    "Emotes.Interactive.Enable": {"label": "Emote mirroring", "desc": "Bots answer your /wave, /bow, /dance ... with animations (no LLM tokens)."},
+})
+
+CURATED = {"playerbots": PLAYERBOTS, "world": WORLD, "voices": VOICES}
