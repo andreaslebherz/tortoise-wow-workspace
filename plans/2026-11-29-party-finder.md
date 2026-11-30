@@ -1,6 +1,7 @@
 # Party Finder: join bot groups / invite bots for dungeons
 
-Status: PLAN, not started. Waits for user "go" (needs build + server restart).
+Status (2026-11-29 16:45): IMPLEMENTED on branch feat/party-finder in core, TortoiseBots, voices (uncommitted).
+Built, offline tests pass; server selftest + live test pending. See section 7.
 
 ## 1. Findings (chat + code, 2026-11-29)
 
@@ -143,3 +144,21 @@ restart (ask) -> 4b selftests -> tell user ready -> 4c live with monitor.
 6. Flow C: whispers plus some World replies ("healer here, inv"), World preferred for immersion.
    Responder count scales with need: lf1m/lfg ~1-2, lf2m-lf4m ~2-4, raid lfXm (e.g. lf30m) many
    (scaled to X, capped, spread over minutes).
+
+## 7. Implementation notes (as built)
+
+- Core: `BotGroupAdvert` + `PlayerScript::OnBotGroupAdvert` + `ScriptMgr::OnBotGroupAdvert` (ScriptObjects.h,
+  ScriptMgr.h/.cpp). Kinds: WITHDRAW, LFM, LFG (bot posts), PLAYER_LFM, PLAYER_LFG (real player posts), QUERY
+  (does the bot module answer this bot's group whispers).
+- TB: runtime/PartyFinderService.{h,cpp}, runtime/policy/lfg/PartyFinderPolicy.h, tools/test_party_finder_policy.cpp,
+  8 config keys `AiPlayerbot.PartyFinder*`, `.bot run party list|selftest <mapId>`, second whisper inbox
+  `BotLfgWhisperInbox::PartyFinder()`, BotLfgService scan helpers made public, docs (dungeons-raids settings,
+  commander.md, host-api.md).
+- Simplification vs plan: no custom master binding or lead hand-over. With no Dungeon lease, TB's native rules
+  already pass the lead to the real player, adopt him as master and summon bots into the dungeon after him.
+  Responders to player posts are picked and phrased in TB (it knows real roles), not in voices.
+- Voices: src/AzerothVoicesGroupIntent.h (parser) + tests/test_group_intent.cpp, keys
+  `AzerothVoices.PartyFinder.BotPosts` / `.PlayerPosts`, adverts from PlanDirectorGroundedLines, group whispers
+  to claimed bots skip the LLM, player World/channel posts forwarded (90 s cooldown per player).
+- Live config: aiplayerbot.conf + etc/modules/mod-azeroth-voices.conf (backups .bak-20261129).
+- Monitor: tools/party-finder-test/monitor.py (PASS table, report.txt).

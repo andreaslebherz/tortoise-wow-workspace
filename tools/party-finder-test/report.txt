@@ -1,0 +1,13 @@
+
+=== party finder live test ===
+T1   PASS  whisper LFM poster -> invite sent within 5 s  [Mogre -> Sheepbot 'tank here' invited after 0s]
+T2   PASS  joined -> fill bots added  [filled tank for Mogre: Tainoni (15)]
+T2b  PASS  bots travel and wait at the entrance  [Sheepbot waits at the frostmane entrance]
+T2c  PASS  held bots follow again when you arrive  [Nightmane follows Mogre again]
+T3   WAIT  duo: 'inv me' answer, leader joins your party
+T4   PASS  refusal (band/full/no room)  [Hahn: 'sorry, too low for this one']
+T5   WAIT  natural sentence treated as join
+T6   WAIT  LFG poster answers 'sure inv' and joins
+T7   PASS  your World LFM/LFG -> bots answer  [missing 2: 3 bots]
+T7b  WAIT  raid post gets more answers than a small one
+T8   PASS  bot invited by hand comes to you  [invited by hand: Tainoni comes to Mogre]
