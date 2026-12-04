@@ -12,7 +12,8 @@ BIN=~/tortoise-wow/server/bin
 LOGS=~/tortoise-wow/server/logs
 PANE=turtlewow:server.1
 
-[[ -x "$BIN/mangosd.new" ]] || { echo "no staged build at $BIN/mangosd.new"; exit 1; }
+STAGED=1
+[[ -x "$BIN/mangosd.new" ]] || { STAGED=0; echo "no staged build at $BIN/mangosd.new: restarting the installed one"; }
 PID=$(ps aux | grep '[.]/mangosd' | awk '{print $2}' | head -1 || true)
 
 if [[ -n "$PID" ]]; then
@@ -27,9 +28,11 @@ if [[ -n "$PID" ]]; then
     fi
 fi
 
-echo "=== installing the new binary ==="
-[[ -e "$BIN/mangosd.bak-20261129" ]] || cp "$BIN/mangosd" "$BIN/mangosd.bak-20261129"
-mv "$BIN/mangosd.new" "$BIN/mangosd"
+if [[ "$STAGED" == 1 ]]; then
+    echo "=== installing the new binary ==="
+    [[ -e "$BIN/mangosd.bak-20261129" ]] || cp "$BIN/mangosd" "$BIN/mangosd.bak-20261129"
+    mv "$BIN/mangosd.new" "$BIN/mangosd"
+fi
 
 echo "=== starting mangosd ==="
 BEFORE=$(ls -1 "$LOGS"/server_*.log | tail -1)

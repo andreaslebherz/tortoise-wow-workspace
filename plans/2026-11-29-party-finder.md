@@ -162,3 +162,7 @@ restart (ask) -> 4b selftests -> tell user ready -> 4c live with monitor.
   to claimed bots skip the LLM, player World/channel posts forwarded (90 s cooldown per player).
 - Live config: aiplayerbot.conf + etc/modules/mod-azeroth-voices.conf (backups .bak-20261129).
 - Monitor: tools/party-finder-test/monitor.py (PASS table, report.txt).
+- 2026-12-02 in-band posts: `AzerothVoices.PartyFinder.InBandPercent` (50) of new bot group posts are made for a
+  real player online (any character, same faction): a bot within 3 levels (any online bot, joins the director cast
+  for its reposts) posts a five-man dungeon fitting both (src/AzerothVoicesInBand.h, tools/test_in_band.cpp).
+  Falls back to the random pick. Log: `[AzerothVoices][PARTY] in-band post for <player> (<lvl>): <bot> (<lvl>) <key>`.
